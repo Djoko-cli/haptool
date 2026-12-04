@@ -104,6 +104,7 @@ flowchart LR
 | Risque | État | Mesure ou parade |
 |---|---|---|
 | L'abonnement rend la caméra moins stable. | Supposé : une coupure est tombée pendant l'essai, mais le même schéma existe sans essai. | Exigence 4, en phase 1. |
+| Une seconde session HAP, en parallèle de celle de go2rtc, fait perdre le flux. | Supposé : signalé par la session pipeline le 04/12, dont la règle écrite interdit deux producteurs `homekit://` pour une caméra. L'essai du 04/12, une seconde session de 3 min 30, a coïncidé avec une coupure. | A n'ouvre aucune seconde session. Le banc lit l'état par l'API de go2rtc, jamais par haptool. |
 | Le plugin HomeKit de Scrypted déclenche HKSV sur le `MotionSensor` ajouté par une extension. | Supposé : documentation de Scrypted lue le 03/12. | Exigence 1, en phase 2. |
 | OpenCV ne sert qu'à HKSV. | Supposé : d'après Djoko (« La détection OpenCV sert à activer HKSV »). | Au début de la phase 2, relevé des extensions actives sur les deux caméras et de ce qui lit leur mouvement. |
 | La notification de fin se perd et le mouvement reste à vrai. | Supposé, rare. | Faux à toute coupure. Pas de plafond de durée : une présence longue garde le mouvement à vrai. |

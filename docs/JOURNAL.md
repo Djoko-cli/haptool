@@ -61,5 +61,5 @@ Version publique et condensée. Le journal détaillé reste chez le propriétair
   - Vérifié : réponse HTTP 204, puis une notification `EVENT/1.0` à chaque changement, au JSON valide (4 notifications pour les 4 transitions d'un témoin relu toutes les 2 s).
   - Les notifications ne sont pas provoquées par les lectures. Au début d'un mouvement, elles précèdent la valeur lue.
   - Le défaut JSON de `GET /characteristics` avec `ev` ne touche pas l'abonnement.
-- **Coupure pendant l'essai** : la caméra a quitté le réseau au bout de 3 min 30. Le journal de go2rtc montre une quinzaine de coupures en 70 h pour chaque caméra, souvent les deux ensemble. Hypothèse : une coupure indépendante de l'essai, à mesurer sur la durée.
+- **Coupure pendant l'essai** : la caméra a quitté le réseau au bout de 3 min 30. Le journal de go2rtc montre une quinzaine de coupures en 70 h pour chaque caméra, souvent les deux ensemble. Cause non établie : une coupure habituelle, ou la seconde session HAP de l'essai, que le pipeline juge risquée en parallèle de go2rtc. La voie retenue n'ouvre aucune seconde session : l'abonnement passe par celle de go2rtc.
 - **Suite** : go2rtc s'abonnera sur sa propre session, et une extension Scrypted exposera le capteur de mouvement. La conception est à venir.
