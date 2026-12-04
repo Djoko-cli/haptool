@@ -28,3 +28,6 @@ BRIEF*.md
 
 # Identifiants réels pour le garde pre-push, locaux
 *.local
+
+# Schémas Archify, locaux
+.archify/
