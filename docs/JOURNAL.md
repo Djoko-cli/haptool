@@ -52,3 +52,14 @@ Version publique et condensée. Le journal détaillé reste chez le propriétair
   - les diodes infrarouges s'éteignent ;
   - l'image reste en noir et blanc dans le noir, et repasse en couleur quand on allume la lumière.
 - **Conclusion** : `11B` (« Night Vision LED ») ne commande que l'éclairage infrarouge. Le passage entre couleur et noir et blanc est automatique, réglé par la luminosité, et aucune caractéristique HAP ne le commande.
+
+## Mise à jour du 2026-12-04 : détection de mouvement de la caméra
+
+- **But** : se servir de la détection de mouvement de la caméra, au lieu d'une analyse d'image sur le serveur, pour déclencher les enregistrements HomeKit Secure Video par l'extension HomeKit de Scrypted.
+- **Lecture seule** (vérifié, `haptool get cam1 1.41` en boucle) : Motion Detected (`22`, service Motion Sensor `85`, droits `pr,ev`) passe à 1 au passage de quelqu'un, puis revient à 0 une dizaine de secondes après le dernier mouvement.
+- **Essai d'abonnement**, jetable et hors dépôt : sur une connexion de contrôle, `PUT /characteristics` avec `ev: true` sur cette seule caractéristique, sans écrire de valeur. L'abonnement disparaît avec la connexion.
+  - Vérifié : réponse HTTP 204, puis une notification `EVENT/1.0` à chaque changement, au JSON valide (4 notifications pour les 4 transitions d'un témoin relu toutes les 2 s).
+  - Les notifications ne sont pas provoquées par les lectures. Au début d'un mouvement, elles précèdent la valeur lue.
+  - Le défaut JSON de `GET /characteristics` avec `ev` ne touche pas l'abonnement.
+- **Coupure pendant l'essai** : la caméra a quitté le réseau au bout de 3 min 30. Le journal de go2rtc montre une quinzaine de coupures en 70 h pour chaque caméra, souvent les deux ensemble. Hypothèse : une coupure indépendante de l'essai, à mesurer sur la durée.
+- **Suite** : go2rtc s'abonnera sur sa propre session, et une extension Scrypted exposera le capteur de mouvement. La conception est à venir.
