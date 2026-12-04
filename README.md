@@ -36,10 +36,10 @@ Documents (in French):
 
 ### Getting started
 
-First enable the anti-leak hooks, once per clone. The pre-commit hook refuses keys, private IP addresses and real MAC addresses; the pre-push guard also checks the noreply author and refuses any identifier listed in `.githooks/identifiants-reels.local` (local file, ignored by git, one value per line; the push is refused while it is missing):
+First install the anti-leak hooks in `.git/hooks`, once per clone, and again after any change to `.githooks`. Do not use a relative `core.hooksPath`: git would silently skip the hooks on an old branch or a worktree without `.githooks`. The pre-commit hook refuses keys, private IP addresses and real MAC addresses; the pre-push guard also checks the noreply author and refuses any identifier listed in `.githooks/identifiants-reels.local` (local file, ignored by git, one value per line; the push is refused while it is missing):
 
 ```sh
-git config core.hooksPath .githooks
+cp .githooks/pre-commit .githooks/pre-push .git/hooks/
 ```
 
 Then run the tests. They run on loopback, against a fake camera:
@@ -149,10 +149,10 @@ Documents :
 
 ### Mise en route
 
-Active d'abord les gardes anti-fuite, une fois par clone. Le hook pre-commit refuse les clés, les IP privées et les adresses MAC réelles ; le garde pre-push vérifie aussi l'auteur noreply et refuse tout identifiant listé dans `.githooks/identifiants-reels.local` (fichier local, ignoré par git, une valeur par ligne ; tant qu'il manque, le push est refusé) :
+Installe d'abord les gardes anti-fuite dans `.git/hooks`, une fois par clone, et de nouveau après toute modification de `.githooks`. N'utilise pas de `core.hooksPath` relatif : git sauterait les gardes sans rien dire sur une vieille branche ou une copie de travail sans `.githooks`. Le hook pre-commit refuse les clés, les IP privées et les adresses MAC réelles ; le garde pre-push vérifie aussi l'auteur noreply et refuse tout identifiant listé dans `.githooks/identifiants-reels.local` (fichier local, ignoré par git, une valeur par ligne ; tant qu'il manque, le push est refusé) :
 
 ```sh
-git config core.hooksPath .githooks
+cp .githooks/pre-commit .githooks/pre-push .git/hooks/
 ```
 
 Lance ensuite les tests. Ils tournent sur la boucle locale, contre une fausse caméra :
