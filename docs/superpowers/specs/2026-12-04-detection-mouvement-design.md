@@ -79,6 +79,10 @@ flowchart LR
 
   L'API garde l'authentification de go2rtc.
 - **Journal** : une ligne par abonnement (réussi ou refusé), une par changement au niveau de détail, une par fermeture.
+- **Signe de vie** (ajout du 07/12/2026, validé par Djoko le 07/12 à 11 h 52, horodatage de l'app, UTC+4).
+  - **Constaté** pendant la mesure des 48 h : sur 19 pertes de session HAP de cam1 (du 06/12 17:32 au 07/12 11:40), 15 tombent exactement 1 410 s après le dernier message de la caméra. La caméra ferme une connexion HAP restée muette 23 min 30 s, le flux redémarre, et l'enregistrement continu de Surveillance Station a un trou de 6 à 7 s. Ces pertes ne laissent aucun avertissement dans le journal de go2rtc. Même rythme que la série de coupures « toutes les 23,8 min » du 21/11, avant le fork ; le cycle de 118 min des bancs de novembre en vaut 5 (supposé lié).
+  - **Conception** : option de source `#keepalive=<secondes>`, désactivée par défaut, refusée sous 10 s avec un avertissement (choix de Claude). Le producteur relit le nom de l'accessoire (`23` dans le service `3E`, présent sur tout accessoire HAP) sur sa propre connexion, dans la même tâche de fond que l'abonnement et après lui : deux requêtes ne se croisent jamais, et aucune seconde session n'est ouverte. L'arrêt du flux termine le signe de vie sans bruit ; une lecture qui échoue s'inscrit au journal comme connexion perdue.
+  - **Réglage prévu** : `#keepalive=600` sur les deux caméras, soit une lecture toutes les 10 min, moins de la moitié du délai de fermeture.
 
 ### Extension Scrypted « go2rtc Motion », dans un dépôt neuf
 
@@ -98,6 +102,7 @@ flowchart LR
 3. **Le mouvement retombe moins de 30 s après le dernier mouvement**, et dès toute coupure. Mesure : banc à la main, puis une coupure provoquée en arrêtant le flux.
 4. **La caméra abonnée n'est pas moins stable.** Sur 48 h, son taux de coupures reste comparable à sa ligne de base (environ une toutes les 5 h) et à celui de cam2, non abonnée, sur la même période. Un doublement arrête la bascule. Mesure : journal de go2rtc.
 5. **Le NAS est déchargé.** Mesure : processeur et mémoire du conteneur Scrypted sur 24 h, avant et après la coupure d'OpenCV sur les deux caméras.
+6. **L'enregistrement continu ne perd plus 7 s toutes les 23 min 36 s.** Avec le signe de vie, plus aucune perte de session de cam1 n'arrive 1 410 s après le dernier message, sur 24 h. Mesure : flux de mouvement de cam1 (pertes de session), journal de go2rtc, et, avec l'accord de Djoko, les sauts d'horodatage dans les fichiers de Surveillance Station des deux caméras (métadonnées seulement).
 
 ## Risques
 
@@ -109,6 +114,7 @@ flowchart LR
 | OpenCV ne sert qu'à HKSV. | Supposé : d'après Djoko (« La détection OpenCV sert à activer HKSV »). | Au début de la phase 2, relevé des extensions actives sur les deux caméras et de ce qui lit leur mouvement. |
 | La notification de fin se perd et le mouvement reste à vrai. | Supposé, rare. | Faux à toute coupure. Pas de plafond de durée : une présence longue garde le mouvement à vrai. |
 | Le mot de passe de l'API fuit par une URL, un journal ou une erreur. | Risque de conception. | En-tête seulement, et un test qui provoque une erreur réseau puis cherche le secret dans le journal. |
+| Les pertes de session qui restent viennent d'autre chose que l'inactivité (Wi-Fi, vérification de firmware). | Supposé : le 06/10, deux coupures sur deux tombaient à l'heure de vérification du firmware de leur caméra. | Exigence 6, puis le test de lecture des heures de vérification (fiche locale du 08/12). |
 | Le déploiement de l'extension désactive une autre extension. | Constaté avec l'interphone. | Revérifier les extensions des deux caméras après chaque déploiement, puis redémarrer le plugin HomeKit. |
 
 ## Qui fait quoi
@@ -125,7 +131,7 @@ flowchart LR
 
 ## Feuille de route
 
-- [ ] Phase 1 : go2rtc s'abonne au mouvement et le publie (fork, banc sur cam1, stabilité mesurée sur 48 h)
+- [ ] Phase 1 : go2rtc s'abonne au mouvement et le publie (fork, banc sur cam1, stabilité mesurée sur 48 h, signe de vie contre la fermeture des connexions inactives)
 - [ ] Phase 2 : extension Scrypted go2rtc Motion et banc HKSV sur cam1
 - [ ] Phase 3 : bascule de cam2, OpenCV coupé sur les deux caméras, charge du NAS mesurée
 - [ ] Phase 4 : proposition amont à go2rtc (facultative)
