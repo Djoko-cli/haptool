@@ -109,7 +109,7 @@ flowchart LR
 - **Exigence 1** : tenue. Banc HKSV du 08/12 à 19 h 32, passage de Djoko devant cam1, clip dans Maison. Le 09/12 au matin, 51 mouvements de cam1 arrivés jusqu'à HKSV, et aucun clip vide gardé.
 - **Exigence 2** : tenue. L'extension écrit le mouvement 0 à 4 ms après la caméra, et Scrypted le publie 2 à 18 ms après, sur 51 mouvements réels.
 - **Exigence 4** : tenue. Sur 48 h, 10 épisodes de coupure pour cam1 abonnée et 8 pour cam2, pour une ligne de base de 14 et 13 sur 70 h : pas de doublement.
-- **Exigence 5** : mesure en cours, du 08/12 20 h 55 au 09/12 20 h 55, contre une ligne de base de 43,6 % d'un cœur pour le conteneur Scrypted.
+- **Exigence 5** : tenue. Même sonde, 24 h avant et 24 h après la coupure d'OpenCV (288 relevés par fenêtre, aucun trou) : le conteneur Scrypted passe de 43,62 % à 8,50 % d'un cœur (−80,5 %). La chaîne d'analyse (opencv, python-codecs, objectdetector) passe de 32,93 % à 0, l'extension go2rtc Motion pèse 0,03 %. Mémoire de Scrypted : 1 384 → 718 Mio (réserve : redémarré le 08/12 à 20 h 49). Conteneur go2rtc : 15,29 → 14,74 %, l'abonnement et le signe de vie ne coûtent rien de visible.
 - **Exigence 6** : tenue. Sur 24 h avec `#keepalive=600` et `#motion=1` sur les deux caméras, aucune perte de session après 1 410 s de silence (le plus long silence avant une perte vaut 455 s). Pertes de connexion : 2 pour cam1 et 5 pour cam2, contre 31 et 76 avant (sur 28,8 h). Celles qui restent sont des coupures réseau de 10 à 50 s (« no route to host », « i/o timeout »), surtout sur cam2, dont le signal Wi-Fi est plus faible (45 contre 58 le 06/10).
 
 ## Risques
@@ -142,7 +142,7 @@ flowchart LR
 
 - [x] Phase 1 : go2rtc s'abonne au mouvement et le publie (fork, banc sur cam1, stabilité mesurée sur 48 h, signe de vie contre la fermeture des connexions inactives)
 - [x] Phase 2 : extension Scrypted go2rtc Motion et banc HKSV sur cam1
-- [ ] Phase 3 : bascule de cam2, OpenCV coupé sur les deux caméras, charge du NAS mesurée
+- [x] Phase 3 : bascule de cam2, OpenCV coupé sur les deux caméras, charge du NAS mesurée
 - [ ] Phase 4 : proposition amont à go2rtc (facultative)
 
 La mesure de 48 h de la phase 1 court pendant le développement de la phase 2. La phase 2 dépend de l'API de la phase 1, et la phase 3 du banc de la phase 2.
