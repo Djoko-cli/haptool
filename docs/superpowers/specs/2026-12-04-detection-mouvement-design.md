@@ -104,6 +104,14 @@ flowchart LR
 5. **Le NAS est déchargé.** Mesure : processeur et mémoire du conteneur Scrypted sur 24 h, avant et après la coupure d'OpenCV sur les deux caméras.
 6. **L'enregistrement continu ne perd plus 7 s toutes les 23 min 36 s.** Avec le signe de vie, plus aucune perte de session de cam1 n'arrive 1 410 s après le dernier message, sur 24 h. Mesure : flux de mouvement de cam1 (pertes de session), journal de go2rtc, et, avec l'accord de Djoko, les sauts d'horodatage dans les fichiers de Surveillance Station des deux caméras (métadonnées seulement).
 
+### Résultats mesurés (au 09/12/2026)
+
+- **Exigence 1** : tenue. Banc HKSV du 08/12 à 19 h 32, passage de Djoko devant cam1, clip dans Maison. Le 09/12 au matin, 51 mouvements de cam1 arrivés jusqu'à HKSV, et aucun clip vide gardé.
+- **Exigence 2** : tenue. L'extension écrit le mouvement 0 à 4 ms après la caméra, et Scrypted le publie 2 à 18 ms après, sur 51 mouvements réels.
+- **Exigence 4** : tenue. Sur 48 h, 10 épisodes de coupure pour cam1 abonnée et 8 pour cam2, pour une ligne de base de 14 et 13 sur 70 h : pas de doublement.
+- **Exigence 5** : mesure en cours, du 08/12 20 h 55 au 09/12 20 h 55, contre une ligne de base de 43,6 % d'un cœur pour le conteneur Scrypted.
+- **Exigence 6** : tenue. Sur 24 h avec `#keepalive=600` et `#motion=1` sur les deux caméras, aucune perte de session après 1 410 s de silence (le plus long silence avant une perte vaut 455 s). Pertes de connexion : 2 pour cam1 et 5 pour cam2, contre 31 et 76 avant (sur 28,8 h). Celles qui restent sont des coupures réseau de 10 à 50 s (« no route to host », « i/o timeout »), surtout sur cam2, dont le signal Wi-Fi est plus faible (45 contre 58 le 06/10).
+
 ## Risques
 
 | Risque | État | Mesure ou parade |
@@ -132,8 +140,8 @@ flowchart LR
 
 ## Feuille de route
 
-- [ ] Phase 1 : go2rtc s'abonne au mouvement et le publie (fork, banc sur cam1, stabilité mesurée sur 48 h, signe de vie contre la fermeture des connexions inactives)
-- [ ] Phase 2 : extension Scrypted go2rtc Motion et banc HKSV sur cam1
+- [x] Phase 1 : go2rtc s'abonne au mouvement et le publie (fork, banc sur cam1, stabilité mesurée sur 48 h, signe de vie contre la fermeture des connexions inactives)
+- [x] Phase 2 : extension Scrypted go2rtc Motion et banc HKSV sur cam1
 - [ ] Phase 3 : bascule de cam2, OpenCV coupé sur les deux caméras, charge du NAS mesurée
 - [ ] Phase 4 : proposition amont à go2rtc (facultative)
 
