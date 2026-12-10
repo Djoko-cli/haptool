@@ -9,7 +9,12 @@
 //   - jamais le service de streaming de go2rtc (110), ni 117, 118 ou 131,
 //     où qu'ils soient ;
 //   - jamais un type de fabricant, service ou caractéristique : impossible
-//     à identifier, il peut s'agir d'une réinitialisation ;
+//     à identifier, il peut s'agir d'une réinitialisation. Seule exception,
+//     décidée par le propriétaire le 2026-12-11 : la sensibilité du
+//     détecteur de mouvement des Circle View, épinglée par son UUID complet,
+//     celui de son service, son format, sa description annoncée et sa plage
+//     (0 à 100). Les autres réglages Logitech (vérification du firmware,
+//     envoi de diagnostics, journal persistant…) restent interdits ;
 //   - jamais une valeur opaque (tlv8, data) ni un format inconnu ;
 //   - droit « pw » exigé ; refus de « tw » (écriture temporisée, qui exige
 //     une préparation préalable, hors périmètre) et de « aa » (autorisation
@@ -45,6 +50,23 @@ var writable = map[string]struct{ service, name string }{
 	"11B": {"21A", "Night Vision, la vision nocturne"},
 }
 
+// vendorWritable : les caractéristiques de fabricant inscriptibles, par
+// UUID complet en majuscules. Chaque entrée est une décision du
+// propriétaire ; tout ce que la caméra annonce doit correspondre.
+var vendorWritable = map[string]struct {
+	service, format, description, name string
+	min, max                           int64
+}{
+	"27BE48D7-AB48-1684-1540-1F1E3C9BA0FA": {
+		service:     "68163DDE-599E-C8BC-7B45-77DA153E1AE7",
+		format:      "uint8",
+		description: "Motion Detector Sensitivity",
+		name:        "sensibilité du détecteur de mouvement des Circle View",
+		min:         0,
+		max:         100,
+	},
+}
+
 // intRange donne les bornes des formats entiers de HAP.
 var intRange = map[string][2]float64{
 	"uint8":  {0, math.MaxUint8},
@@ -64,15 +86,33 @@ func Value(s hapc.Service, c hapc.Characteristic, input string) (json.RawMessage
 			return nil, fmt.Errorf("écriture interdite : %s (%s)", t, why)
 		}
 	}
-	if !catalog.IsApple(s.Type) || !catalog.IsApple(c.Type) {
+	switch {
+	case catalog.IsApple(s.Type) && catalog.IsApple(c.Type):
+		w, ok := writable[ct]
+		if !ok {
+			return nil, fmt.Errorf("écriture interdite : %s n'est pas dans la liste blanche (21D voyant, 11B vision nocturne)", ct)
+		}
+		if st != w.service {
+			return nil, fmt.Errorf("écriture interdite : %s attendu dans le service %s, trouvé dans %s", ct, w.service, st)
+		}
+	case !catalog.IsApple(c.Type):
+		v, ok := vendorWritable[strings.ToUpper(c.Type)]
+		if !ok {
+			return nil, fmt.Errorf("écriture interdite : type de fabricant, non identifiable")
+		}
+		switch {
+		case strings.ToUpper(s.Type) != v.service:
+			return nil, fmt.Errorf("écriture interdite : %s attendu dans le service %s", v.name, v.service)
+		case c.Format != v.format:
+			return nil, fmt.Errorf("écriture interdite : %s attendu au format %s, annoncé %s", v.name, v.format, strconv.QuoteToASCII(c.Format))
+		case c.Description != v.description:
+			return nil, fmt.Errorf("écriture interdite : description annoncée %s, %s attendu", strconv.QuoteToASCII(c.Description), strconv.QuoteToASCII(v.description))
+		}
+		if n, err := strconv.ParseInt(input, 10, 64); err != nil || n < v.min || n > v.max {
+			return nil, fmt.Errorf("valeur %s hors de la plage %d à %d de la %s", strconv.QuoteToASCII(input), v.min, v.max, v.name)
+		}
+	default:
 		return nil, fmt.Errorf("écriture interdite : type de fabricant, non identifiable")
-	}
-	w, ok := writable[ct]
-	if !ok {
-		return nil, fmt.Errorf("écriture interdite : %s n'est pas dans la liste blanche (21D voyant, 11B vision nocturne)", ct)
-	}
-	if st != w.service {
-		return nil, fmt.Errorf("écriture interdite : %s attendu dans le service %s, trouvé dans %s", ct, w.service, st)
 	}
 	perms := make([]string, len(c.Perms))
 	for i, p := range c.Perms {

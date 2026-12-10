@@ -149,3 +149,88 @@ func TestNightVisionWritableOnlyInOperatingMode(t *testing.T) {
 		}
 	}
 }
+
+const (
+	logitechSettings = "68163DDE-599E-C8BC-7B45-77DA153E1AE7" // service « General Settings » des Circle View
+	sensitivityType  = "27BE48D7-AB48-1684-1540-1F1E3C9BA0FA" // « Motion Detector Sensitivity »
+)
+
+// sensitivity est la caractéristique telle que la Circle View l'annonce
+// (inventaire du 2026-10-06) : uint8, 0 à 100, pas de 1, pr et pw.
+func sensitivity() hapc.Characteristic {
+	c := ch(sensitivityType, "uint8", []string{"pr", "pw"}, "min", "0", "max", "100", "step", "1")
+	c.Description = "Motion Detector Sensitivity"
+	return c
+}
+
+// Défaut attrapé : la sensibilité du détecteur de mouvement, ajoutée à la
+// liste blanche à la demande du propriétaire (2026-12-11), serait refusée
+// telle que la caméra l'annonce, ou bien une autre caractéristique de
+// fabricant passerait par la même brèche.
+func TestMotionSensitivityWritableOnlyAsAnnounced(t *testing.T) {
+	if got, err := guard.Value(svc(logitechSettings), sensitivity(), "70"); err != nil || string(got) != "70" {
+		t.Errorf("sensibilité refusée : %s, %v", got, err)
+	}
+	lower := sensitivity()
+	lower.Type = strings.ToLower(sensitivityType)
+	if got, err := guard.Value(svc(strings.ToLower(logitechSettings)), lower, "60"); err != nil || string(got) != "60" {
+		t.Errorf("sensibilité en minuscules refusée : %s, %v", got, err)
+	}
+
+	refused := map[string]struct {
+		s     hapc.Service
+		c     func() hapc.Characteristic
+		input string
+	}{
+		"au-dessus de 100": {svc(logitechSettings), sensitivity, "101"},
+		"négative":         {svc(logitechSettings), sensitivity, "-1"},
+		"non entière":      {svc(logitechSettings), sensitivity, "70.5"},
+		"plage annoncée plus large": {svc(logitechSettings), func() hapc.Characteristic {
+			c := sensitivity()
+			c.MaxValue = json.RawMessage("255")
+			return c
+		}, "101"},
+		"service Apple":           {svc("21A"), sensitivity, "70"},
+		"autre service fabricant": {svc("10FCD34C-62E9-2495-2E45-0D2BC698F563"), sensitivity, "70"},
+		"autre format": {svc(logitechSettings), func() hapc.Characteristic {
+			c := sensitivity()
+			c.Format = "uint16"
+			return c
+		}, "70"},
+		"description absente": {svc(logitechSettings), func() hapc.Characteristic {
+			c := sensitivity()
+			c.Description = ""
+			return c
+		}, "70"},
+		"autre description": {svc(logitechSettings), func() hapc.Characteristic {
+			c := sensitivity()
+			c.Description = "Check for New Firmware"
+			return c
+		}, "70"},
+		"sans pw": {svc(logitechSettings), func() hapc.Characteristic {
+			c := sensitivity()
+			c.Perms = []string{"pr"}
+			return c
+		}, "70"},
+		"Check for New Firmware": {svc(logitechSettings), func() hapc.Characteristic {
+			c := ch("AB9B9865-4D5C-42AB-0F4B-C5F0EC84E5EB", "bool", []string{"pw"})
+			c.Description = "Check for New Firmware"
+			return c
+		}, "1"},
+		"Submit Diagnostics to Logitech": {svc(logitechSettings), func() hapc.Characteristic {
+			c := ch("F55B9EB2-6120-74B9-544C-D40A55E5CC5A", "bool", []string{"pw"})
+			c.Description = "Submit Diagnostics to Logitech"
+			return c
+		}, "1"},
+		"Persistent Log": {svc(logitechSettings), func() hapc.Characteristic {
+			c := ch("A9896218-6661-D7B1-954D-7CDEEAB302D8", "bool", []string{"pr", "pw"})
+			c.Description = "Persistent Log"
+			return c
+		}, "1"},
+	}
+	for name, tt := range refused {
+		if v, err := guard.Value(tt.s, tt.c(), tt.input); err == nil {
+			t.Errorf("%s : écriture acceptée : %s", name, v)
+		}
+	}
+}
