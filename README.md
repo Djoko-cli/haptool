@@ -24,7 +24,7 @@ Documents (in French):
   - `GET /accessories` and `GET /characteristics`;
   - `PUT /characteristics`, with no query string.
 - **Never touched:** `/pair-setup`, `/pairings` and `/resource`.
-- **Writes are restricted** to the status light (`21D`, Camera Operating Mode Indicator) and night vision (`11B`), both in the Camera Operating Mode service (`21A`). Writes are always refused for:
+- **Writes are restricted** to the status light (`21D`, Camera Operating Mode Indicator) and night vision (`11B`), both in the Camera Operating Mode service (`21A`), and to one Logitech setting: the motion detector sensitivity of the Circle View, pinned by its full UUID, its service, its format, its announced description and its range (0 to 100). Writes are always refused for:
   - the streaming service of go2rtc (`110`, `117`, `118`);
   - vendor types and opaque values;
   - timed writes.
@@ -137,7 +137,7 @@ Documents :
   - `GET /accessories` et `GET /characteristics` ;
   - `PUT /characteristics`, sans paramètre.
 - **Jamais touchés :** `/pair-setup`, `/pairings` et `/resource`.
-- **Les écritures sont limitées** au voyant (`21D`, Camera Operating Mode Indicator) et à la vision nocturne (`11B`), tous deux dans le service Camera Operating Mode (`21A`). Elles sont toujours refusées pour :
+- **Les écritures sont limitées** au voyant (`21D`, Camera Operating Mode Indicator) et à la vision nocturne (`11B`), tous deux dans le service Camera Operating Mode (`21A`), et à un seul réglage Logitech : la sensibilité du détecteur de mouvement de la Circle View, épinglée par son UUID complet, son service, son format, sa description annoncée et sa plage (0 à 100). Elles sont toujours refusées pour :
   - le service de streaming de go2rtc (`110`, `117`, `118`) ;
   - les types de fabricant et les valeurs opaques ;
   - les écritures temporisées.
