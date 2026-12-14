@@ -1,0 +1,46 @@
+# Sonnette G4, phase 1 : la sonnette dans Maison et dans Surveillance Station
+
+**Spec :** `docs/superpowers/specs/2026-12-13-sonnette-g4-design.md` (validée le 14/12/2026).
+**Méthode :** voie accélérée (Djoko, 14/12/2026) : pas de banc comparatif, vérifications par gestes, relecture après coup.
+**Copies de travail :** `.superpowers/wt-sonnette` dans `~/Dev/go2rtc-mouvement` (branche `doorbell/homekit-events`, reportée en avance rapide sur `motion/homekit-events`) et dans `~/Dev/scrypted-go2rtc-motion` (branche `doorbell`, reportée sur `main`).
+
+## Faits vérifiés avant le plan
+
+- Scrypted 0.150.0, `plugins/homekit/src/types/doorbell.ts` (lu le 14/12 par `gh api repos/koush/scrypted/contents/…?ref=v0.150.0`) : le plugin écoute `BinarySensor` sans `denoise`, et sonne quand `device.binaryState` est vrai au moment de l'événement.
+- Même tag, `server/src/state.ts` : `setPluginDeviceState` notifie chaque écriture, même identique (`changed` n'est qu'un drapeau) ; une écriture d'une extension qui n'est pas l'implémenteur de l'interface est déroutée (`setPluginDeviceStateFromMixin`). Trois écritures vrai, faux, vrai donnent donc trois événements, lus dans l'ordre : deux sonneries, aucune fusion. Écrire vrai sur vrai sonnerait une seconde fois : l'extension ne le fait jamais.
+- Fork : `hap.Client.ListenEvents` ne prend qu'un seul écouteur, appelé une fois. Le mouvement et l'appui partagent donc un seul aiguilleur d'événements.
+
+## Tâches
+
+### Tâche 1 : fork, `#doorbell=1`
+
+- [x] Étape 1 : tests rouges (fausse caméra `EVENT/1.0`) : abonnement à `73` dans `121` sans lecture initiale, appuis 0, 1 et 2, valeurs étrangères ignorées, refus et absence de l'appui en état inconnu, perte de connexion en état inconnu, mouvement et appui sur la même connexion.
+- [x] Étape 2 : code : aiguilleur commun, `startDoorbell`, registre et API SSE `GET /api/homekit/doorbell?src=`, journal au niveau info. `/api/homekit/motion` inchangé.
+- [x] Étape 3 : suite complète verte, `go vet`, mutations des gardes (pas de lecture initiale, pas de fusion des appuis, état inconnu à la coupure).
+- [x] Étape 4 : commit, report en avance rapide sur `motion/homekit-events`, push (garde `pre-push`).
+
+### Tâche 2 : extension go2rtc Motion, `BinarySensor` sur une sonnette
+
+- [x] Étape 1 : tests rouges (hors Scrypted) : `canMixin` d'une sonnette, impulsion d'environ 1 s, appui pendant l'impulsion (faux, environ 100 ms, vrai), appuis rapprochés tous rendus, faux à la coupure sans rejeu, client SSE de `/api/homekit/doorbell` (fausse API go2rtc).
+- [x] Étape 2 : code : client d'événements partagé avec le mouvement, `CameraDoorbell`, mixin.
+- [x] Étape 3 : tests, `tsc`, mutations (vrai sur vrai, pause retirée, coupure qui laisse vrai).
+- [x] Étape 4 : commit, report sur `main`, push (garde `pre-push`).
+
+### Tâche 3 : relecture après coup et passation à la pipeline
+
+- [x] Étape 1 : relecture des deux diffs par un agent neuf (Sonnet, relecture de tâche), aucun constat important, deux mineurs corrigés (`b286caf3`), le troisième laissé (valeur hors 0, 1, 2 que HAP ne définit pas).
+- [x] Étape 2 : fiche de passation à la pipeline (nouvelle image du fork, `#doorbell=1` nulle part, vérification 7 sur les Circle View), dans le dossier de notes partagé (`fiche-pipeline-g4-etape-3.md`).
+- [ ] Étape 3 (Djoko) : go de Djoko à la pipeline pour l'image et la vérification 7.
+
+### Tâche 4 : bascule (étapes 4 à 11 de la spec)
+
+- [ ] Étape 1 (Djoko) : note des réglages de la sonnette dans Maison et du code HomeKit, puis la G4 quitte Maison.
+- [ ] Étape 2 : appairage par la pipeline et flux sans options d'événements (fiche).
+- [ ] Étape 3 : un seul `./haptool dump`, annoncé à Djoko et à la pipeline : service sonnette, `ev`, codecs audio.
+- [ ] Étape 4 : plafond de débit par paliers (pipeline).
+- [ ] Étape 5 : critères d'arrêt lus : sonnette avec `ev`, 10 min de vidéo sans trou, un appui dans le journal de go2rtc avec `#doorbell=1`.
+- [ ] Étape 6 (Djoko) : options `#motion=1#doorbell=1#keepalive=600`, flux `_nvr` et Surveillance Station (pipeline) ; caméra RTSP de type `Doorbell`, extension activée, plugin HomeKit redémarré, sonnette ajoutée à Maison, réglages refaits (Djoko). Déploiement de l'extension après `npx scrypted login`.
+- [ ] Étape 7 (Djoko) : interphone Opus si l'inventaire le permet.
+- [ ] Étape 8 (Djoko) : vérifications 1 à 5 (et 6 si l'étape 7 a eu lieu).
+- [ ] Étape 9 : session Home Assistant prévenue pour le signal Matter (vérification 8).
+- [ ] Étape 10 : case Phase 1 cochée dans la spec, Phase 2 marquée sans objet si l'Opus passe.
