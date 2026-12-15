@@ -35,7 +35,7 @@
 ### Tâche 4 : bascule (étapes 4 à 11 de la spec)
 
 - [x] Étape 1 (Djoko) : note des réglages de la sonnette dans Maison et du code HomeKit, puis la G4 quitte Maison (15/12, 11 h 22).
-- [ ] Étape 2 : appairage par la pipeline et flux sans options d'événements (fiche).
+- [x] Étape 2 : appairage (par Djoko, dans l'interface de go2rtc) et flux sans options d'événements, le 15/12 ; vidéo h264 1920×1080, audio AAC-ELD 16 kHz mono (ffprobe de la pipeline).
 - [ ] Étape 3 : un seul `./haptool dump`, annoncé à Djoko et à la pipeline : service sonnette, `ev`, codecs audio.
 - [ ] Étape 4 : plafond de débit par paliers (pipeline).
 - [ ] Étape 5 : critères d'arrêt lus : sonnette avec `ev`, 10 min de vidéo sans trou, un appui dans le journal de go2rtc avec `#doorbell=1`.
