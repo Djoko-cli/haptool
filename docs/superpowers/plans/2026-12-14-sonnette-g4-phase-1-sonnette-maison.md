@@ -34,7 +34,7 @@
 
 ### Tâche 4 : bascule (étapes 4 à 11 de la spec)
 
-- [ ] Étape 1 (Djoko) : note des réglages de la sonnette dans Maison et du code HomeKit, puis la G4 quitte Maison.
+- [x] Étape 1 (Djoko) : note des réglages de la sonnette dans Maison et du code HomeKit, puis la G4 quitte Maison (15/12, 11 h 22).
 - [ ] Étape 2 : appairage par la pipeline et flux sans options d'événements (fiche).
 - [ ] Étape 3 : un seul `./haptool dump`, annoncé à Djoko et à la pipeline : service sonnette, `ev`, codecs audio.
 - [ ] Étape 4 : plafond de débit par paliers (pipeline).
