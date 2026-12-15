@@ -37,7 +37,7 @@
 - [x] Étape 1 (Djoko) : note des réglages de la sonnette dans Maison et du code HomeKit, puis la G4 quitte Maison (15/12, 11 h 22).
 - [x] Étape 2 : appairage (par Djoko, dans l'interface de go2rtc) et flux sans options d'événements, le 15/12 ; vidéo h264 1920×1080, audio AAC-ELD 16 kHz mono (ffprobe de la pipeline).
 - [x] Étape 3 : inventaire par une seule lecture de `/api/homekit/accessories` (pipeline, 15/12 à 12 h 52, au lieu d'un `./haptool dump` : les clés restent sur le NAS) : service `121`, `73` en `[pr, ev]` ; haut-parleur `113` ; audio des deux `110` : AAC-ELD seul, 16 kHz mono, pas d'Opus (décodé depuis le JSON).
-- [ ] Étape 4 : plafond de débit par paliers (pipeline).
+- [x] Étape 4 : plafond de débit par paliers (pipeline, 15/12) : la G4 plafonne vers 4 Mbit/s ; Djoko retient `#bitrate=2048K` (environ 2,3 Mbit/s) pour le disque ; flux renommé `g4`.
 - [ ] Étape 5 : critères d'arrêt lus : sonnette avec `ev`, 10 min de vidéo sans trou, un appui dans le journal de go2rtc avec `#doorbell=1`.
 - [ ] Étape 6 (Djoko) : options `#motion=1#doorbell=1#keepalive=600`, flux `_nvr` et Surveillance Station (pipeline) ; caméra RTSP de type `Doorbell`, extension activée, plugin HomeKit redémarré, sonnette ajoutée à Maison, réglages refaits (Djoko). Déploiement de l'extension après `npx scrypted login`.
 - [-] Étape 7 (Djoko) : interphone Opus si l'inventaire le permet. Sans objet : la G4 n'annonce que l'AAC-ELD (étape 3) ; l'interphone passe à la phase 2.
