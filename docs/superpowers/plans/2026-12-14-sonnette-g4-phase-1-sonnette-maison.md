@@ -30,7 +30,7 @@
 
 - [x] Étape 1 : relecture des deux diffs par un agent neuf (Sonnet, relecture de tâche), aucun constat important, deux mineurs corrigés (`b286caf3`), le troisième laissé (valeur hors 0, 1, 2 que HAP ne définit pas).
 - [x] Étape 2 : fiche de passation à la pipeline (nouvelle image du fork, `#doorbell=1` nulle part, vérification 7 sur les Circle View), dans le dossier de notes partagé (`fiche-pipeline-g4-etape-3.md`).
-- [ ] Étape 3 (Djoko) : go de Djoko à la pipeline pour l'image et la vérification 7.
+- [x] Étape 3 (Djoko) : go de Djoko à la pipeline pour l'image et la vérification 7 (image `go2rtc:1.9.14-pr2551-doorbell` en production le 15/12 à 11 h 09 ; extension 0.2.0 déployée à 11 h 08, extensions des quatre caméras vérifiées, plugin HomeKit redémarré).
 
 ### Tâche 4 : bascule (étapes 4 à 11 de la spec)
 
