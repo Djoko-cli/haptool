@@ -215,7 +215,7 @@ La proposition amont à go2rtc ne fait pas partie de cette feuille de route : el
 ## Feuille de route
 
 - [ ] Phase 1 : la sonnette dans Maison et dans Surveillance Station (code, bascule, Home Assistant en parallèle)
-- [ ] Phase 2 : interphone AAC-ELD, seulement si la G4 n'accepte pas l'Opus
+- [ ] Phase 2 : interphone AAC-ELD (la G4 n'accepte pas l'Opus, inventaire du 15/12) ; commence par la décision de Djoko sur l'encodeur
 
 ## Laissé au constructeur
 

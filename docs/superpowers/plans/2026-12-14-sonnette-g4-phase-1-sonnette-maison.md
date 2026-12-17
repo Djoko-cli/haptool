@@ -43,8 +43,18 @@
   - Fait le 15/12 : options et `g4_nvr` (pipeline) ; caméra RTSP `Doorbell`, prébuffer et extension (Djoko). Surveillance Station reportée (licence, Djoko : « Plus tard »). Démarrage lent de la G4 traité par `#timeout=30` (fork `3f2d1122`, avec l'instrumentation `fca29b23`), gabarit `rtsp_g4` et préchargement de `g4_nvr` (banc de 20 min tenu, 20 h 13-20 h 33).
   - Sonnette dans Maison le 15/12 à 22 h 11 (go2rtc Motion réactivée pour que `canMixin` donne `BinarySensor`, puis HomeKit, mode accessoire). Appui de bout en bout jusqu'à Scrypted constaté à 22 h 18 (impulsion vrai puis faux 1 s plus tard).
   - Correctifs du soir, fork poussé jusqu'à `42d46f12` : `#endsession=1` (`0faab8f6`, sans effet sur la G4, non utilisé), rapports d'émission (`fca29b23`), table des SSRC inconnus et `#stats` (`6b4912bb`), horodatage AAC-ELD recalé sur le temps réel après un silence (`42d46f12`). Configuration (pipeline, accord de Djoko) : vidéo de `g4_nvr` sans ffmpeg avec `#timeout=30`, audio par ffmpeg seul, 720p (`#maxwidth=1280#maxheight=720`). Direct instantané et stable dans Maison (Djoko, 23 h 30).
-  - Long banc figé jusqu'au 16/12 au soir (pipeline).
+  - Long banc figé jusqu'au 16/12 au soir (pipeline). Relevé du 16/12 : une seule session HAP de 19 h 50, vidéo sans perte. Le son de `g4_nvr` se perdait chez les lecteurs de longue durée : `#async` horodate à l'arrivée (`-use_wallclock_as_timestamps 1 -async 1`) sans combler les pauses de la G4, donc l'audio prenait du retard sur la vidéo à chaque pause. La G4 a aussi coupé sa piste audio après une dégradation de son lien (14 h 10-14 h 20), sans la rouvrir.
+  - Correctif du son (pipeline, accord de Djoko, 17/12 à 11 h 39) : 2e source de `g4_nvr` = `ffmpeg:g4#audio=aac#input=rtsp_g4a#raw=-af aresample=async=1:min_hard_comp=0.1:first_pts=0`, sans `#async`. Banc parallèle avec `g4_nvr_test` : 81,4 s de son sur 120 s pendant les pauses, contre 2,3 s avec `#async`. Une coupure totale de plus de 30 s n'est pas comblée (les producteurs ffmpeg repartent).
+  - Constaté les 16 et 17/12 : le lien de la G4 se dégrade de jour, dès 9 h 30-10 h. Piste de Djoko : la chaleur (soleil direct jusqu'à 11 h environ). L'essai au carton est au backlog de Djoko.
 - [-] Étape 7 (Djoko) : interphone Opus si l'inventaire le permet. Sans objet : la G4 n'annonce que l'AAC-ELD (étape 3) ; l'interphone passe à la phase 2.
-- [ ] Étape 8 (Djoko) : vérifications 1 à 5.
+- [ ] Étape 8 (Djoko) : vérifications 1 à 5, après la Tâche 5. Pour la 5, il faut la décision de Djoko sur la licence de Surveillance Station.
 - [x] Étape 9 : session Home Assistant prévenue pour le signal Matter (vérification 8), le 15/12 à 23 h 36 ; à lancer quand Djoko le voudra.
-- [ ] Étape 10 : case Phase 1 cochée dans la spec, Phase 2 marquée sans objet si l'Opus passe.
+- [ ] Étape 10 : case Phase 1 cochée dans la spec. La phase 2 reste : la G4 n'accepte pas l'Opus.
+
+### Tâche 5 : correctifs restants (ajoutée le 17/12)
+
+- [ ] Étape 1 : course audio dans le fork. Quand le lecteur vidéo de `g4_nvr` ouvre seul la session, la piste audio ajoutée après `Start()` n'est pas alimentée. Correctif : l'alimenter, avec le timekeeper choisi selon le codec négocié. Tests d'abord, puis mutation.
+- [ ] Étape 2 : relecture après coup des commits `3f2d1122` à `42d46f12` et du correctif de l'étape 1, par un agent neuf.
+- [ ] Étape 3 (Djoko) : nouvelle image du fork déployée par la pipeline sur le go de Djoko. Vérification 7 sur les Circle View. Témoin de la course : session de `g4` ouverte par la vidéo seule, son présent.
+- [ ] Étape 4 (Djoko) : décision sur la piste audio coupée par la G4. Soit un chien de garde du fork qui relance la session HAP quand la vidéo arrive sans aucun audio depuis N minutes (environ 10 s d'image coupée), soit rien.
+- [ ] Étape 5 : démarrage à froid d'environ 60 s sans vidéo après un redémarrage de go2rtc. Diagnostic d'après les journaux de la pipeline (lecture seule), puis correctif ou constat.
