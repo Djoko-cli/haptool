@@ -129,6 +129,12 @@ flowchart LR
   - le plugin HomeKit 1.2.71 donne la parole à l'extension par `-rtsp_transport tcp -acodec libopus -i rtsp://127.0.0.1:<port>` : le ffmpeg statique doit lire le RTSP et décoder l'Opus ;
   - un instrument de banc compte les paquets du retour et lit les rapports de réception de la caméra, avec les Circle View pour témoin.
 - **Constaté le 18/12/2026 dans le conteneur Scrypted** (tâche 1 du plan de la phase 2, session pipeline) : le ffmpeg statique est monté en lecture seule sur `/opt/ffmpeg-fdk/ffmpeg` et a tous les composants de l'extension ; avec `-muxdelay 0`, une trame AAC-ELD de 480 échantillons par paquet RTP. À 24 kbit/s, libfdk ajoute de lui-même le LD-SBR sous-échantillonné (`config=F8F0312C00BC00`), qu'aucun réglage de ffmpeg ne coupe ; la table d'auto-configuration de fdk-aac 2.0.3 le retire en mono 16 kHz dès 28 kbit/s. L'extension part donc à 32 kbit/s, un AAC-ELD simple (`config=F8F03000`, relu à 32 kbit/s par la session pipeline), avec un réglage de débit par caméra pour essayer le SBR au banc : on ne sait pas encore lequel la G4 décode.
+- **Constaté au banc de la phase 2 (18/12/2026)** :
+  - la G4 joue l'AAC-ELD simple à 32 kbit/s, une trame de 480 échantillons par paquet, temps RTP de 30 ms : trois bips entendus par Djoko, puis l'échange de voix depuis Maison ;
+  - la G4 envoie des rapports de réception RTCP sur notre retour (perte 0) ; les Circle View aussi : l'instrument du fork distingue « pas reçu » de « reçu sans être joué » ;
+  - les Circle View négocient l'Opus à 8 kHz en réception : le temps RTP de l'AAC-ELD ne les touche pas ; le son des clips de la G4 reste normal à 30 ms ;
+  - retard ressenti de la parole vers la sonnette : environ une seconde ou un peu moins (Djoko), pour environ 3 s publiés par #1981 ;
+  - les `SrtpAuthenticationError` du plugin HomeKit de Scrypted, sur le retour de l'iPhone, apparaissent aussi avec les Circle View : elles précèdent la G4.
 
 ### Extension Scrypted « go2rtc Motion »
 
@@ -162,8 +168,8 @@ Pas de banc comparatif avec la G4 native, ni de seuil chiffré : décision de Dj
 3. **Le direct s'ouvre** depuis la notification.
 4. **Le mouvement arrive dans Scrypted** : heures des journaux, comme pour les Circle View.
 5. **Surveillance Station enregistre la G4** : un enregistrement relu dans Surveillance Station. *Reportée le 18/12/2026 par Djoko : pas de licence pour l'instant. La phase 1 est close sans elle.*
-6. **L'interphone marche dans les deux sens** : Djoko parle depuis Maison devant la sonnette, une seconde personne répond.
-7. **Les Circle View ne régressent pas** après chaque nouvelle image du fork : un passage donne un clip HKSV, et l'interphone marche, sur chacune. Banc court de la session pipeline.
+6. **L'interphone marche dans les deux sens** : Djoko parle depuis Maison devant la sonnette, une seconde personne répond. *Tenue le 18/12/2026 (phase 2) : « tout marche comme prévu », retard d'environ une seconde ou un peu moins.*
+7. **Les Circle View ne régressent pas** après chaque nouvelle image du fork : un passage donne un clip HKSV, et l'interphone marche, sur chacune. Banc court de la session pipeline. *Tenue le 18/12/2026 avec l'image de la phase 2 et l'extension 0.2.0 : clips présents, interphone clair.*
 8. **L'appui arrive dans Home Assistant** : quelques appuis, vus dans l'historique de l'entité Matter.
 
 ## Risques
@@ -233,7 +239,7 @@ La proposition amont à go2rtc ne fait pas partie de cette feuille de route : el
 ## Feuille de route
 
 - [x] Phase 1 : la sonnette dans Maison et dans Surveillance Station (code, bascule, Home Assistant en parallèle)
-- [ ] Phase 2 : interphone AAC-ELD (la G4 n'accepte pas l'Opus, inventaire du 15/12) ; commence par la décision de Djoko sur l'encodeur
+- [x] Phase 2 : interphone AAC-ELD (la G4 n'accepte pas l'Opus, inventaire du 15/12) ; commence par la décision de Djoko sur l'encodeur
 
 ## Laissé au constructeur
 

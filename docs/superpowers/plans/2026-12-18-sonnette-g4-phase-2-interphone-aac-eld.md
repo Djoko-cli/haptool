@@ -400,11 +400,13 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
     - les producteurs des Circle View n'offrent toujours que l'Opus.
   - **Le son de la G4** : la ligne `started:` reste en `ELD/16000`, et l'AAC de `g4_nvr` monte.
   - **Le retour arrière** : `go2rtc:1.9.14-pr2551-tache5`.
-- [ ] Étape 2 (Djoko) : go de Djoko à la session NAS pour l'image. Verdicts au registre.
-- [ ] Étape 3 (Djoko) : déployer l'extension.
+- [x] Étape 2 (Djoko) : go de Djoko à la session NAS pour l'image. Verdicts au registre.
+  - Fait le 18/12 (accord de Djoko relayé par la session NAS : « Oui, déploie l'image eld de go2rtc ») : `revision=57e414b` ; la G4 offre `ELD/16000/1` en `sendonly` ; les Circle View, inchangées, négocient l'Opus à 8 kHz en réception (le passage à 30 ms ne les touche pas) ; le son propre de la G4 passe.
+- [x] Étape 3 (Djoko) : déployer l'extension.
   - Prévenir la session NAS.
   - Djoko lance `npx scrypted login <hôte>`.
   - Le contrôleur lance ensuite `npm run build && npm run scrypted-deploy <hôte>` depuis `~/Dev/scrypted-go2rtc-intercom`, sur la branche `eld`.
+  - Fait le 18/12 par la session NAS, sur le go de Djoko relayé (« Ok, déploie l'extension d'interphone 0.2.0 »), depuis `16c3e52` : `deployed`, signature de redémarrage connue, plugin rechargé.
 - [ ] Étape 4 (Djoko) : vérifier les extensions et régler la G4.
   - Revérifier les extensions des quatre caméras.
   - Sur les Circle View, « Encodeur » doit être à Opus.
@@ -419,26 +421,29 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 
 Les instruments sont prêts avant le premier geste. La session NAS suit le journal de go2rtc et la console de go2rtc Intercom dans Scrypted, et relève les compteurs avant chaque passage.
 
-- [ ] Étape 1 (Djoko) : E1, les bips. Djoko, seul près de la caméra, appuie sur « Tester le haut-parleur » dans Scrypted. Question en alternatives : trois bips nets, des bips hachés, ou rien.
+- [x] Étape 1 (Djoko) : E1, les bips. Djoko, seul près de la caméra, appuie sur « Tester le haut-parleur » dans Scrypted. Question en alternatives : trois bips nets, des bips hachés, ou rien.
   - Issues :
     - **bips nets** : on passe à l'étape 2 ;
     - **rien, et les rapports de réception de la G4 montent** : la G4 reçoit sans décoder, c'est le format (temps RTP, débit). Diagnostic avec `debogage-djoko` ;
     - **rien, avec des paquets envoyés mais sans rapport** : on compare au témoin ;
     - **aucun paquet envoyé** : la panne est en amont. On lit les journaux de l'extension et de go2rtc.
-  - [ ] Passage 1 : le témoin, sur une Circle View. Attendu : les bips, et la ligne `talk ended` avec des rapports de réception de la caméra. Il prouve que l'instrument est sain.
-  - [ ] Passage 2 : la G4.
-- [ ] Étape 2 (Djoko) : vérification 6. Djoko parle depuis Maison devant la sonnette, la seconde personne entend et répond, et Djoko l'entend.
+  - [x] Passage 1 : le témoin, sur une Circle View. Attendu : les bips, et la ligne `talk ended` avec des rapports de réception de la caméra. Il prouve que l'instrument est sain. Fait le 18/12 vers 16 h 29 (heure relayée par la session NAS) : 646 paquets Opus, 4 rapports de réception, perte 0 ; le son entendu se confirme à l'étape 3.
+  - [x] Passage 2 : la G4. Tenu le 18/12 : deux appuis vers 16 h 28 (heures relayées par la session NAS), 132 paquets envoyés, 2 rapports de réception de la G4, perte 0 ; Djoko : « Oui, j'ai entendu les trois bips sur la sonnette ».
+- [x] Étape 2 (Djoko) : vérification 6. Djoko parle depuis Maison devant la sonnette, la seconde personne entend et répond, et Djoko l'entend.
   - Questions, dans chaque sens : clair, haché ou rien ? Et le délai ressenti.
-- [ ] Étape 3 (Djoko) : vérification 7, et le son propre de la G4.
+  - Tenue le 18/12. Djoko : « tout marche comme prévu », avec « un petit retard d'1 secondes ou légèrement moins ». Journaux : une prise de parole vers 16 h 32 (heure relayée par la session NAS), 568 paquets joués par la G4, 8 rapports de réception, perte 0.
+- [x] Étape 3 (Djoko) : vérification 7, et le son propre de la G4.
   - Sur chaque Circle View : un passage donne un clip HKSV, et l'interphone marche.
   - Sur la G4 : un passage donne un clip HKSV avec du son.
-- [ ] Étape 4 : annoncer la fin des bancs, avec ce qui reste au contrôleur.
+  - Tenue le 18/12. Djoko : « Clips présents sur les trois, interphone des Circle View clair », puis « le son du clip de la G4 est normal ».
+- [x] Étape 4 : annoncer la fin des bancs, avec ce qui reste au contrôleur.
 
 ### Tâche 8 : report et clôture
 
-- [ ] Étape 1 : faire avancer `motion/homekit-events` sur la révision du banc, et le `main` de l'extension sur celle de `eld`, en avance rapide. Ces révisions doivent être celles du banc, à l'identique (diff vide). Pousser.
+- [x] Étape 1 : faire avancer `motion/homekit-events` sur la révision du banc, et le `main` de l'extension sur celle de `eld`, en avance rapide. Ces révisions doivent être celles du banc, à l'identique (diff vide). Pousser.
+  - Fait le 18/12 : fork `508bef21..57e414b6`, extension `980e6db..16c3e52`, diffs vides avec le banc, poussés.
 - [ ] Étape 2 (Djoko) : publier `@djoko/scrypted-go2rtc-intercom` 0.2.0 sur npm. Djoko la lance, ou donne son accord pour que le contrôleur la lance.
-- [ ] Étape 3 : mettre à jour la spec (constats de la phase 2, case Phase 2 cochée), cocher les cases du plan, contrôler dans Jalons, et mettre à jour la mémoire du projet si besoin.
+- [x] Étape 3 : mettre à jour la spec (constats de la phase 2, case Phase 2 cochée), cocher les cases du plan, contrôler dans Jalons, et mettre à jour la mémoire du projet si besoin.
 - [ ] Étape 4 : clôturer, selon la règle 20 de plans-djoko.
   - Inventorier l'arbre ignoré des copies, et ranger les outils de banc.
   - Soumettre à Djoko, dans une même question, la suppression de la copie et celle de l'espace du plan. Les faire ensuite, dans un appel à part.
