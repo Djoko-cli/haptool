@@ -371,24 +371,25 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 
 ### Tâche 5 : relecture avant le banc
 
-- [ ] Étape 1 : écrire la fiche de relecture, `task-5-fiche.md`, dans l'espace du plan. Les skills `verification-djoko` et `tests-djoko` sont chargées avant.
+- [x] Étape 1 : écrire la fiche de relecture, `task-5-fiche.md`, dans l'espace du plan. Les skills `verification-djoko` et `tests-djoko` sont chargées avant.
   - Elle nomme les révisions figées du fork et de l'extension, et joint leurs diffs et les points de relecture.
   - Les contrôles nommés :
     - le chemin Opus : diff vide sur les fonctions Opus ;
     - la concurrence de `txSession`, de l'émetteur et de la minuterie de fin de prise face à `Stop` ;
     - la lecture RTCP sur des paquets composés mal formés ;
     - les réglages des Circle View après la mise à jour.
-- [ ] Étape 2 : lancer un agent neuf (Opus), avec un plafond d'environ 15 tours.
+- [x] Étape 2 : lancer un agent neuf (Opus), avec un plafond d'environ 15 tours.
   - Coût estimé : 1,2 à 1,8 M de jetons, annoncé à Djoko au lancement.
   - Rapport dans `task-5-revue.md`.
-- [ ] Étape 3 : corriger les constats importants.
+- [x] Étape 3 : corriger les constats importants.
   - Le contrôleur les corrige, ou un agent neuf pour une correction bornée.
   - Les correctifs passent aux mutations, puis sont poussés.
   - Les constats mineurs sont notés pour le report.
+  - Fait le 18/12 : prêt pour le banc (critique 0, important 1, mineur 6). L'important, un test manquant sur le saut d'horodatage, est fermé dans `57e414b6`, prouvé par un mutant. Mesuré : 2,82 M de jetons pour 1,88 à 2,12 M estimés. Mineurs différés : m1, m4, m5 et m6 au registre ; m2 et m3 dans la fiche du banc.
 
 ### Tâche 6 : image du fork, extension et réglages de la G4
 
-- [ ] Étape 1 : écrire la fiche `fiche-pipeline-g4-phase-2-image.md`.
+- [x] Étape 1 : écrire la fiche `fiche-pipeline-g4-phase-2-image.md`.
   - **L'image** : construite depuis la tête poussée d'`intercom/eld-backchannel`, nom proposé `go2rtc:1.9.14-pr2551-eld`, contrôlée par la ligne `revision=`.
   - **La photo avant** :
     - la dernière ligne `started:` des deux Circle View et de la G4 ;
