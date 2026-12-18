@@ -343,7 +343,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - une cible `udp://` ignore l'encodeur.
 - **`package.json`** : version `0.2.0`. `build` et `prepublishOnly` passent d'abord par `tsc --noEmit`.
 
-- [ ] Étape 1 : créer la branche `eld` depuis `main`, puis lancer `npm test`. Attendu : 32 verts, 1 sauté.
+- [x] Étape 1 : créer la branche `eld` depuis `main`, puis lancer `npm test`. Attendu : 32 verts, 1 sauté.
 - [x] Étape 2 : écrire les tests rouges. Attendu : FAIL.
   - `parseEncoder` : valeur absente, `'Opus'`, `'AAC-ELD'` et valeur inconnue ;
   - `eldRtpArgs` : chaque option ci-dessus est présente, les options d'entrée avant celles de sortie, dont `-muxdelay 0`, `-frame_length 480`, `+global_header` et `-b:a 32k` pour 32 ;
@@ -407,7 +407,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - Djoko lance `npx scrypted login <hôte>`.
   - Le contrôleur lance ensuite `npm run build && npm run scrypted-deploy <hôte>` depuis `~/Dev/scrypted-go2rtc-intercom`, sur la branche `eld`.
   - Fait le 18/12 par la session NAS, sur le go de Djoko relayé (« Ok, déploie l'extension d'interphone 0.2.0 »), depuis `16c3e52` : `deployed`, signature de redémarrage connue, plugin rechargé.
-- [ ] Étape 4 (Djoko) : vérifier les extensions et régler la G4.
+- [x] Étape 4 (Djoko) : vérifier les extensions et régler la G4.
   - Revérifier les extensions des quatre caméras.
   - Sur les Circle View, « Encodeur » doit être à Opus.
   - Redémarrer le plugin HomeKit.
@@ -442,7 +442,8 @@ Les instruments sont prêts avant le premier geste. La session NAS suit le journ
 
 - [x] Étape 1 : faire avancer `motion/homekit-events` sur la révision du banc, et le `main` de l'extension sur celle de `eld`, en avance rapide. Ces révisions doivent être celles du banc, à l'identique (diff vide). Pousser.
   - Fait le 18/12 : fork `508bef21..57e414b6`, extension `980e6db..16c3e52`, diffs vides avec le banc, poussés.
-- [ ] Étape 2 (Djoko) : publier `@djoko/scrypted-go2rtc-intercom` 0.2.0 sur npm. Djoko la lance, ou donne son accord pour que le contrôleur la lance.
+- [x] Étape 2 (Djoko) : publier `@djoko/scrypted-go2rtc-intercom` 0.2.0 sur npm. Djoko la lance, ou donne son accord pour que le contrôleur la lance.
+  - Fait le 18/12 : publiée par le contrôleur depuis `16c3e52`, sur l'accord de Djoko, après sa connexion à npm et sa confirmation sur le site. Paquet contrôlé avant l'envoi : tests du clone de publication (42 tests, 41 réussis, 0 échec, 1 sauté), 4 fichiers, aucun ffmpeg, garde anti-fuite du dépôt sur les 8 fichiers (zip ouvert) : aucun fautif. Registre npm relu : empreinte et intégrité identiques au paquet contrôlé, `latest` = 0.2.0.
   - Décision de Djoko le 18/12 : « Je la publie ». La session npm du Mac a expiré (`E401`) : Djoko se reconnecte, puis le contrôleur lance `npm publish`. Le paquet contient quatre fichiers : `LICENSE`, `README.md`, `dist/plugin.zip` et `package.json`.
 - [x] Étape 3 : mettre à jour la spec (constats de la phase 2, case Phase 2 cochée), cocher les cases du plan, contrôler dans Jalons, et mettre à jour la mémoire du projet si besoin.
 - [ ] Étape 4 : clôturer, selon la règle 20 de plans-djoko.
@@ -481,7 +482,7 @@ Décision de Djoko le 18/12 : « Les corriger maintenant ». Les trois mineurs q
 - [x] Étape 4 : faire relire les diffs par un agent neuf (Sonnet), coût annoncé au lancement.
   - Fait le 18/12 : prêt pour la production, aucun constat critique ni important. Le test de la borne, qui pouvait échouer à tort sur une machine lente, est corrigé (`99957e8`). Mesuré : 689 K de jetons pour 678 à 806 K estimés.
 - [ ] Étape 5 (Djoko) : nouvelle image du fork et extension 0.2.1, par la session NAS sur le go de Djoko. Contre-essai : les bips de la G4 et l'interphone d'une Circle View.
-- [ ] Étape 6 : reporter en avance rapide (`motion/homekit-events`, `main`) et pousser ; puis poser la question de la publication de la 0.2.1.
+- [ ] Étape 6 : reporter en avance rapide (`motion/homekit-events`, `main`) et pousser ; puis poser la question de la publication de la 0.2.1. Avant l'avance rapide de `main` : monter la racine de `package-lock.json` à la version de `package.json` (arbitrage de la tâche 8, étape 2).
 
 ## Retours arrière (phase 2)
 
