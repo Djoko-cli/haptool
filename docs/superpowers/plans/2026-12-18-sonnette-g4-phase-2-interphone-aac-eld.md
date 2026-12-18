@@ -245,13 +245,13 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - Lancer `go test -count=1 -timeout 120s ./pkg/homekit/ ./internal/rtsp/`.
     - Attendu : FAIL, sans `build failed` ni `panic`.
   - Commit des tests, en local.
-- [ ] Étape 3 : écrire le code, aux signatures ci-dessus.
-- [ ] Étape 4 : passer au vert.
+- [x] Étape 3 : écrire le code, aux signatures ci-dessus.
+- [x] Étape 4 : passer au vert.
   - Relancer la commande de l'étape 1, avec `./internal/rtsp/` en plus. Attendu : 6 `ok`.
   - `go vet ./pkg/homekit/ ./internal/rtsp/` : aucune sortie.
   - `git diff 508bef21 -- pkg/homekit/backchannel_test.go` : vide.
   - Relire `git diff 508bef21 -- pkg/homekit/producer.go` : aucune ligne changée dans `backchannelMedia`, `opusConfig` et `backchannelHandler`, ni dans la branche Opus.
-- [ ] Étape 5 : lancer les mutations, une par exigence.
+- [x] Étape 5 : lancer les mutations, une par exigence.
   - Script : `.superpowers/interphone/mutations-retour-eld.py`, sur le modèle de `mutations-eld.py`, avec `go test -timeout 60s`. Le travail est commité avant.
   - Les douze mutants :
     - M1 : l'ELD est offert sans haut-parleur ;
@@ -267,7 +267,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
     - M11 : une piste Opus est acceptée sur un client ELD ;
     - M12 : la séquence repart de zéro à chaque prise.
   - Attendu : les douze mutants tués.
-- [ ] Étape 6 : commit `homekit: two-way audio in AAC-ELD for cameras without Opus`, puis push (`git push -u fork intercom/eld-backchannel`, garde `pre-push`).
+- [x] Étape 6 : commit `homekit: two-way audio in AAC-ELD for cameras without Opus`, puis push (`git push -u fork intercom/eld-backchannel`, garde `pre-push`).
 
 ### Tâche 3 : fork, instruments du banc
 
@@ -291,7 +291,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - `[homekit] stream <id>: backchannel ELD/16000 attached` ;
   - `[homekit] stream <id>: backchannel ELD/16000 talk ended: sent <n> packets (session <n>), camera receiver reports <n> (highest seq <n>, lost <n>)`.
 
-- [ ] Étape 1 : écrire les tests rouges. Attendu : FAIL.
+- [x] Étape 1 : écrire les tests rouges. Attendu : FAIL.
   - un SR composé avec un bloc sur notre SSRC : compteurs mis à jour ;
   - un RR seul : compteurs mis à jour, aucune réponse ;
   - un bloc sur un autre SSRC : rien ;
@@ -301,15 +301,15 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - deux prises : deux rapports ;
   - `Stop` pendant une prise : aucun rapport après ;
   - les lignes de journal.
-- [ ] Étape 2 : écrire le code.
-- [ ] Étape 3 : passer au vert.
+- [x] Étape 2 : écrire le code.
+- [x] Étape 3 : passer au vert.
   - La commande de la tâche 2, étape 4, et `go vet`.
   - Quatre mutants, attendus tués :
     - une réponse envoyée sur un RR ;
     - un autre SSRC compté ;
     - des compteurs non rangés ;
     - un rapport après `Stop`.
-- [ ] Étape 4 : commit `homekit: backchannel talk reports with the camera receiver reports`, puis push.
+- [x] Étape 4 : commit `homekit: backchannel talk reports with the camera receiver reports`, puis push.
 
 ### Tâche 4 : extension go2rtc Intercom, encodeur par caméra
 
@@ -344,7 +344,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 - **`package.json`** : version `0.2.0`. `build` et `prepublishOnly` passent d'abord par `tsc --noEmit`.
 
 - [ ] Étape 1 : créer la branche `eld` depuis `main`, puis lancer `npm test`. Attendu : 32 verts, 1 sauté.
-- [ ] Étape 2 : écrire les tests rouges. Attendu : FAIL.
+- [x] Étape 2 : écrire les tests rouges. Attendu : FAIL.
   - `parseEncoder` : valeur absente, `'Opus'`, `'AAC-ELD'` et valeur inconnue ;
   - `eldRtpArgs` : chaque option ci-dessus est présente, les options d'entrée avant celles de sortie, dont `-muxdelay 0`, `-frame_length 480`, `+global_header` et `-b:a 32k` pour 32 ;
   - `parseEldBitrate` : absent ou hors de 16 à 64 → 32 ;
@@ -352,18 +352,18 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - une session AAC-ELD contre le faux go2rtc, avec `a=rtpmap:0 MPEG4-GENERIC/16000/1` : le PT 0 arrive à ffmpeg, et les paquets sont relayés ;
   - un SDP sans AAC-ELD : refus, avec la liste des codecs proposés ;
   - la session Opus, inchangée.
-- [ ] Étape 3 : écrire le code.
-- [ ] Étape 4 : passer au vert.
+- [x] Étape 3 : écrire le code.
+- [x] Étape 4 : passer au vert.
   - `npm test`.
   - `npm run build` : code 0.
   - Prouver la barrière : une erreur de type posée dans `src/encoder.ts` fait échouer `npm run build`. Elle est retirée ensuite, et `git diff --stat` revient vide.
-- [ ] Étape 5 : lancer les mutations. Cinq mutants, attendus tués :
+- [x] Étape 5 : lancer les mutations. Cinq mutants, attendus tués :
   - l'AAC-ELD par défaut ;
   - `-muxdelay 0` retiré ;
   - une piste choisie sans contrôle du taux ;
   - le contrôle de `libfdk_aac` contourné ;
   - un chemin vide accepté.
-- [ ] Étape 6 : mettre à jour le README, en anglais puis en français, avec le même contenu :
+- [x] Étape 6 : mettre à jour le README, en anglais puis en français, avec le même contenu :
   - le réglage d'encodeur ;
   - le ffmpeg AAC-ELD, non fourni à cause de la licence de `libfdk_aac`, et monté en lecture seule ;
   - les composants nécessaires (F7).
