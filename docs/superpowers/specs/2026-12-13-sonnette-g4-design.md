@@ -111,6 +111,9 @@ flowchart LR
   2. le ffmpeg8 de DSM, à rendre visible du conteneur Scrypted (fragile : ses bibliothèques sont celles de l'hôte) ;
   3. pas d'interphone sur la G4.
 - Si l'inventaire montre que la G4 accepte aussi l'Opus, aucun encodeur n'est à ajouter : le chemin des Circle View suffit.
+- **Décisions de Djoko du 18/12/2026** (relayées par la session pipeline) :
+  - l'encodeur : voie 1, sous forme d'un ffmpeg statique construit par un Dockerfile, avec `libfdk_aac` et `libopus` ; il vit dans le dossier de la pile Scrypted, est monté en lecture seule et n'est jamais publié. Ses mots : « Oui, part sur notre propre ffmpeg statique par Dockerfile ». La voie 2 (le ffmpeg8 de DSM) est écartée : elle lie le conteneur à un paquet DSM qui peut changer sans prévenir. Mesures faites avant : le ffmpeg8 de DSM encodait bien l'AAC-ELD 16 kHz mono en trames de 480 avec `-frame_length 480`, option indispensable (512 sans elle) ;
+  - l'extension : une seule go2rtc Intercom pour les Circle View et la G4, avec un réglage d'encodeur par caméra (Opus par le ffmpeg de Scrypted, ou AAC-ELD par le ffmpeg statique). Ses mots : « je propose d'en garder qu'un seul pour la circle view et la G4, avec juste la mise à jour du plugin qui offre un choix de l'encodeur en fonction de sur quelle caméra on va l'activer dans Scripted. Comme ça, on garde un plugin unifié. » Ce réglage remplace le choix automatique d'après le SDP décrit plus haut ; l'extension vérifie quand même que le SDP du retour propose le codec choisi, et le dit dans son journal sinon.
 
 ### Extension Scrypted « go2rtc Motion »
 
