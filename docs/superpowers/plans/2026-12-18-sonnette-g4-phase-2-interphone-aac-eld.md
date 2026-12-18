@@ -443,12 +443,45 @@ Les instruments sont prêts avant le premier geste. La session NAS suit le journ
 - [x] Étape 1 : faire avancer `motion/homekit-events` sur la révision du banc, et le `main` de l'extension sur celle de `eld`, en avance rapide. Ces révisions doivent être celles du banc, à l'identique (diff vide). Pousser.
   - Fait le 18/12 : fork `508bef21..57e414b6`, extension `980e6db..16c3e52`, diffs vides avec le banc, poussés.
 - [ ] Étape 2 (Djoko) : publier `@djoko/scrypted-go2rtc-intercom` 0.2.0 sur npm. Djoko la lance, ou donne son accord pour que le contrôleur la lance.
+  - Décision de Djoko le 18/12 : « Je la publie ». La session npm du Mac a expiré (`E401`) : Djoko se reconnecte, puis le contrôleur lance `npm publish`. Le paquet contient quatre fichiers : `LICENSE`, `README.md`, `dist/plugin.zip` et `package.json`.
 - [x] Étape 3 : mettre à jour la spec (constats de la phase 2, case Phase 2 cochée), cocher les cases du plan, contrôler dans Jalons, et mettre à jour la mémoire du projet si besoin.
 - [ ] Étape 4 : clôturer, selon la règle 20 de plans-djoko.
+  - Décision de Djoko le 18/12 : retirer la copie du fork et garder l'espace du plan. Le retrait se fait après la tâche 9, qui a besoin de la copie.
   - Inventorier l'arbre ignoré des copies, et ranger les outils de banc.
   - Soumettre à Djoko, dans une même question, la suppression de la copie et celle de l'espace du plan. Les faire ensuite, dans un appel à part.
   - Vérifier qu'aucun processus de banc ne tourne encore.
 - [ ] Étape 5 : remettre le rapport final à la session qui a lancé celle-ci : ce qui est fait, et ce qui reste (É5 et É6 de la phase 1, vérification 5).
+
+### Tâche 9 : mineurs de la relecture, corrigés sur décision de Djoko
+
+Décision de Djoko le 18/12 : « Les corriger maintenant ». Les trois mineurs que la relecture laissait ouverts (m1, m4, m6) sont corrigés, avec une nouvelle image et l'extension 0.2.1.
+
+**Fichiers :**
+- Fork, m1 : `pkg/homekit/eldback.go` et `eldback_test.go`.
+- Extension, m4 et m6 : `src/encoder.ts`, `src/main.ts`, `test/encoder.test.ts`, `test/fake-ffmpeg.mjs` et `package.json` (version 0.2.1).
+
+**Interfaces :**
+- **m1, `eldBackchannelHandler`** :
+  - le silence avant un paquet vaut l'écart d'arrivée moins la durée de ses trames (n × 30 ms), et il ne descend pas sous 0 ;
+  - une nouvelle prise commence si ce silence dépasse `backchannelSpurtGap` ;
+  - la reprise se fait à `outLast + 480 + silence × taux`.
+  - Rien ne change pour une trame par paquet : les horodatages attendus de `TestELDBackchannelHandler` restent les mêmes.
+- **m4, `parseBitrateSetting(value: unknown): string | null`** :
+  - une valeur vide, nulle ou absente rend `null` : la clé s'efface, et le débit revient à 32 ;
+  - un entier de 16 à 64 rend sa chaîne ;
+  - toute autre valeur lève l'erreur `Débit attendu de 16 à 64 kbit/s`.
+- **m6, `startPlan(target: Target, stored: StoredEncoder, scryptedFfmpeg, hasEncoder): Promise<{ ffmpegPath: string; encoder?: Encoder; eldBitrateKbps?: number }>`** :
+  - pour une cible `udp://` : le ffmpeg de Scrypted, sans sonde ni encodeur ;
+  - pour une cible `rtsp://` : `resolveEncoder`.
+  - `main.ts` s'en sert. La borne de 5 s de la sonde se teste avec un faux ffmpeg qui dort.
+
+- [x] Étape 1 : écrire les tests rouges (fork m1 ; extension m4 et m6), commités en local.
+- [x] Étape 2 : écrire le code et passer au vert : 6 `ok` sous `-race` dans le fork, `npm test` et `npm run build` dans l'extension, version 0.2.1.
+- [x] Étape 3 : lancer une mutation par correction, chaque journal rangé à côté des campagnes.
+- [x] Étape 4 : faire relire les diffs par un agent neuf (Sonnet), coût annoncé au lancement.
+  - Fait le 18/12 : prêt pour la production, aucun constat critique ni important. Le test de la borne, qui pouvait échouer à tort sur une machine lente, est corrigé (`99957e8`). Mesuré : 689 K de jetons pour 678 à 806 K estimés.
+- [ ] Étape 5 (Djoko) : nouvelle image du fork et extension 0.2.1, par la session NAS sur le go de Djoko. Contre-essai : les bips de la G4 et l'interphone d'une Circle View.
+- [ ] Étape 6 : reporter en avance rapide (`motion/homekit-events`, `main`) et pousser ; puis poser la question de la publication de la 0.2.1.
 
 ## Retours arrière (phase 2)
 
