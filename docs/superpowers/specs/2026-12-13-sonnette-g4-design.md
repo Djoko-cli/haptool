@@ -128,6 +128,7 @@ flowchart LR
   - le chemin du ffmpeg statique est un réglage par caméra, comme l'encodeur ;
   - le plugin HomeKit 1.2.71 donne la parole à l'extension par `-rtsp_transport tcp -acodec libopus -i rtsp://127.0.0.1:<port>` : le ffmpeg statique doit lire le RTSP et décoder l'Opus ;
   - un instrument de banc compte les paquets du retour et lit les rapports de réception de la caméra, avec les Circle View pour témoin.
+- **Constaté le 18/12/2026 dans le conteneur Scrypted** (tâche 1 du plan de la phase 2, session pipeline) : le ffmpeg statique est monté en lecture seule sur `/opt/ffmpeg-fdk/ffmpeg` et a tous les composants de l'extension ; avec `-muxdelay 0`, une trame AAC-ELD de 480 échantillons par paquet RTP. À 24 kbit/s, libfdk ajoute de lui-même le LD-SBR sous-échantillonné (`config=F8F0312C00BC00`), qu'aucun réglage de ffmpeg ne coupe ; la table d'auto-configuration de fdk-aac 2.0.3 le retire en mono 16 kHz dès 28 kbit/s. L'extension part donc à 32 kbit/s, un AAC-ELD simple (`config=F8F03000` mesuré vers 35 kbit/s, attendu identique à 32, à relire), avec un réglage de débit par caméra pour essayer le SBR au banc : on ne sait pas encore lequel la G4 décode.
 
 ### Extension Scrypted « go2rtc Motion »
 

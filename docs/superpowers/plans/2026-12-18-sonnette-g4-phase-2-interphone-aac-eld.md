@@ -120,13 +120,13 @@ Le plan de la phase 1 n'avait pas de section de contraintes. Celles-ci viennent 
 
 Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fork. Les gestes sur le NAS reviennent à la session NAS.
 
-- [ ] Étape 1 : écrire `capture-rtp-eld.mjs` dans le dossier de notes de la session NAS. C'est un script Node, sans dépendance.
+- [x] Étape 1 : écrire `capture-rtp-eld.mjs` dans le dossier de notes de la session NAS. C'est un script Node, sans dépendance.
   - Il écoute un port UDP.
   - Pour chaque paquet RTP, il note le type de charge, le marqueur, les écarts de séquence et d'horodatage, le nombre de trames (longueur des en-têtes AU divisée par 16) et leurs tailles. Il finit par un résumé.
   - Essai à blanc sur le Mac, avec le ffmpeg de Homebrew en AAC-LC (`-c:a aac`, 1 024 échantillons par trame) :
     - avec `-muxdelay 0`, attendu : une trame par paquet, écart de 1 024 ;
     - sans, attendu : plusieurs trames par paquet. C'est le témoin : il prouve que l'instrument voit le regroupement.
-- [ ] Étape 2 : écrire la fiche `fiche-pipeline-g4-phase-2-ffmpeg.md`, dans le même dossier. Elle demande :
+- [x] Étape 2 : écrire la fiche `fiche-pipeline-g4-phase-2-ffmpeg.md`, dans le même dossier. Elle demande :
   - **Le montage** : copier le binaire dans le dossier de la pile Scrypted, le monter en lecture seule sur `/opt/ffmpeg-fdk` (chemin proposé) et recréer le conteneur.
   - **Les contrôles dans le conteneur** :
     - `-version` : 7.1.1 ;
@@ -141,9 +141,11 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
     - Attendu : environ 66 paquets en 2 s, une trame chacun, écart d'horodatage de 480, type de charge 0.
     - Témoin : la même commande sans `-muxdelay 0`.
   - **Le retour arrière** : retirer le montage.
-- [ ] Étape 3 : envoyer un message court à la session NAS (`SendMessage`), qui renvoie à la fiche.
-- [ ] Étape 4 (Djoko) : la session NAS recueille le go de Djoko, puis fait les gestes. Le registre note un verdict par contrôle : tenu, pas tenu ou pas vu.
+- [x] Étape 3 : envoyer un message court à la session NAS (`SendMessage`), qui renvoie à la fiche.
+- [x] Étape 4 (Djoko) : la session NAS recueille le go de Djoko, puis fait les gestes. Le registre note un verdict par contrôle : tenu, pas tenu ou pas vu.
   - S'il manque un composant, ou si `-muxdelay 0` laisse plusieurs trames par paquet : arrêt, et décision avant la tâche 4.
+  - Fait le 18/12 (accord de Djoko relayé par la session NAS : « Oui, monte le ffmpeg et fais les contrôles ») : binaire `/opt/ffmpeg-fdk/ffmpeg` en lecture seule ; C1 à C9 et le témoin tenus ; essai A : 66 paquets d'une trame, écart 480 ; témoin B : 11 trames par paquet.
+  - Constat de la session NAS : à 24 kbit/s, libfdk active le LD-SBR sous-échantillonné (`config=F8F0312C00BC00`, `ldSbrPresentFlag=1`), et `-eld_sbr 0` n'y change rien. La table `eldSbrAutoConfigTab` de fdk-aac 2.0.3 coupe le SBR en mono 16 kHz dès 28 kbit/s ; ffmpeg 7.1.1 ne pose le mode SBR que pour `-eld_sbr 1`. Décision du contrôleur (registre) : l'extension part à 32 kbit/s, un ELD simple, et le débit devient un réglage par caméra pour essayer le SBR au banc sans redéployer.
 
 ### Tâche 2 : fork, retour audio en AAC-ELD
 
@@ -193,10 +195,10 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
   - **N'envoie rien** si `inClockRate` diffère de `txClockRate`.
 - **`internal/rtsp` : `backchannelConsumerMedia() *core.Media`**, recréée à chaque appel : les neuf codecs d'aujourd'hui, dans le même ordre, puis `{Name: core.CodecELD, ClockRate: 16000, Channels: 1}`.
 
-- [ ] Étape 1 : créer la copie `.superpowers/wt-interphone` (branche `intercom/eld-backchannel` depuis `508bef21`), puis relancer la référence dans la copie.
+- [x] Étape 1 : créer la copie `.superpowers/wt-interphone` (branche `intercom/eld-backchannel` depuis `508bef21`), puis relancer la référence dans la copie.
   - Commande : `go test -race -count=1 -timeout 300s ./pkg/homekit/ ./internal/homekit/ ./pkg/srtp/ ./pkg/rtsp/ ./pkg/core/`.
   - Attendu : 5 `ok`.
-- [ ] Étape 2 : écrire les tests rouges, avec les signatures vides qui les font compiler. Le commit des tests compile seul, et chaque test échoue sans planter.
+- [x] Étape 2 : écrire les tests rouges, avec les signatures vides qui les font compiler. Le commit des tests compile seul, et chaque test échoue sans planter.
   - **`TestOfferBackchannel`** :
     - G4 (ELD 16 kHz et `113`) : `[ELD/16000/1]` en `sendonly`, et `"ELD"` ;
     - ELD sans `113` : nil ;
@@ -319,9 +321,11 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 
 **Interfaces produites :**
 - **`type Encoder = 'opus' | 'aac-eld'`** et **`parseEncoder(value: unknown): Encoder`** : `'AAC-ELD'` ou `'aac-eld'` donnent `'aac-eld'` ; toute autre valeur, `'opus'`.
+- **`parseEldBitrate(value: unknown): number`** : un entier de 16 à 64 (kbit/s) est gardé ; toute autre valeur donne 32.
 - **`eldRtpArgs(inputArguments: string[], payloadType: number, ssrc: number, port: number): string[]`**
   - En entrée, les mêmes options que `opusRtpArgs`.
-  - En sortie : `-vn -sn -dn -acodec libfdk_aac -profile:a aac_eld -ar 16000 -ac 1 -frame_length 480 -flags +global_header -b:a 24k -payload_type <pt> -ssrc <ssrc> -muxdelay 0 -f rtp rtp://127.0.0.1:<port>?pkt_size=1200`.
+  - En sortie : `-vn -sn -dn -acodec libfdk_aac -profile:a aac_eld -ar 16000 -ac 1 -frame_length 480 -flags +global_header -b:a <débit>k -payload_type <pt> -ssrc <ssrc> -muxdelay 0 -f rtp rtp://127.0.0.1:<port>?pkt_size=1200`.
+  - Signature : `eldRtpArgs(inputArguments, payloadType, ssrc, port, bitrateKbps)`.
 - **`ffmpegHasEncoder(ffmpegPath: string, encoder: string): Promise<boolean>`**
   - Lance `-hide_banner -encoders`, 5 s au plus.
   - Seul un « oui » est gardé en cache, par chemin.
@@ -332,6 +336,7 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 - **Réglages**, dans le groupe « Interphone go2rtc » :
   - « Encodeur » : `Opus` ou `AAC-ELD`, Opus par défaut ;
   - « ffmpeg AAC-ELD » : un chemin absolu dans le conteneur Scrypted, montré seulement quand l'encodeur est AAC-ELD. Exemple : `/opt/ffmpeg-fdk/ffmpeg`.
+  - « Débit AAC-ELD (kbit/s) » : 32 par défaut, de 16 à 64, montré seulement quand l'encodeur est AAC-ELD. Sa description dit qu'en dessous de 28 kbit/s libfdk ajoute le SBR, que certaines caméras ne décodent pas.
 - **Au démarrage** :
   - Opus : `getFFmpegPath()` ;
   - AAC-ELD : le chemin réglé. Il est refusé s'il est vide, ou si `ffmpegHasEncoder(chemin, 'libfdk_aac')` répond non ;
@@ -341,7 +346,8 @@ Cette tâche passe en premier, en parallèle du code : elle ne dépend pas du fo
 - [ ] Étape 1 : créer la branche `eld` depuis `main`, puis lancer `npm test`. Attendu : 32 verts, 1 sauté.
 - [ ] Étape 2 : écrire les tests rouges. Attendu : FAIL.
   - `parseEncoder` : valeur absente, `'Opus'`, `'AAC-ELD'` et valeur inconnue ;
-  - `eldRtpArgs` : chaque option ci-dessus est présente, les options d'entrée avant celles de sortie, dont `-muxdelay 0`, `-frame_length 480` et `+global_header` ;
+  - `eldRtpArgs` : chaque option ci-dessus est présente, les options d'entrée avant celles de sortie, dont `-muxdelay 0`, `-frame_length 480`, `+global_header` et `-b:a 32k` pour 32 ;
+  - `parseEldBitrate` : absent ou hors de 16 à 64 → 32 ;
   - `ffmpegHasEncoder`, avec le faux ffmpeg : oui, non, chemin absent ;
   - une session AAC-ELD contre le faux go2rtc, avec `a=rtpmap:0 MPEG4-GENERIC/16000/1` : le PT 0 arrive à ffmpeg, et les paquets sont relayés ;
   - un SDP sans AAC-ELD : refus, avec la liste des codecs proposés ;
