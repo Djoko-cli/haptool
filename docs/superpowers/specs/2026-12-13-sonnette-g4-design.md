@@ -152,7 +152,7 @@ Pas de banc comparatif avec la G4 native, ni de seuil chiffré : décision de Dj
 2. **Un passage devant la sonnette laisse un clip HKSV** dans Maison.
 3. **Le direct s'ouvre** depuis la notification.
 4. **Le mouvement arrive dans Scrypted** : heures des journaux, comme pour les Circle View.
-5. **Surveillance Station enregistre la G4** : un enregistrement relu dans Surveillance Station.
+5. **Surveillance Station enregistre la G4** : un enregistrement relu dans Surveillance Station. *Reportée le 18/12/2026 par Djoko : pas de licence pour l'instant. La phase 1 est close sans elle.*
 6. **L'interphone marche dans les deux sens** : Djoko parle depuis Maison devant la sonnette, une seconde personne répond.
 7. **Les Circle View ne régressent pas** après chaque nouvelle image du fork : un passage donne un clip HKSV, et l'interphone marche, sur chacune. Banc court de la session pipeline.
 8. **L'appui arrive dans Home Assistant** : quelques appuis, vus dans l'historique de l'entité Matter.
@@ -223,7 +223,7 @@ La proposition amont à go2rtc ne fait pas partie de cette feuille de route : el
 
 ## Feuille de route
 
-- [ ] Phase 1 : la sonnette dans Maison et dans Surveillance Station (code, bascule, Home Assistant en parallèle)
+- [x] Phase 1 : la sonnette dans Maison et dans Surveillance Station (code, bascule, Home Assistant en parallèle)
 - [ ] Phase 2 : interphone AAC-ELD (la G4 n'accepte pas l'Opus, inventaire du 15/12) ; commence par la décision de Djoko sur l'encodeur
 
 ## Laissé au constructeur
