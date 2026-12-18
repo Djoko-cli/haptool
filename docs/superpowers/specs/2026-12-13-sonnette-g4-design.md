@@ -120,6 +120,14 @@ flowchart LR
   - l'aller-retour RTP passe dans un seul binaire, avec `a=rtpmap:97 MPEG4-GENERIC/16000/1` et `mode=AAC-hbr;sizelength=13;indexlength=3;indexdeltalength=3`, puis un relu audible ;
   - **piège 1** : l'encodage AAC-ELD vers RTP exige `-flags +global_header`. Sans lui, `libfdk_aac` refuse de s'initialiser (« Transport library initialization error ») ;
   - **piège 2** : le décodeur AAC interne de ffmpeg 7.1.1 échoue sur cet ELD 480 (« Internal bug »), même depuis un mp4. Pour relire au banc, il faut `-c:a libfdk_aac` avant `-i`. Que la G4 sache le décoder reste à prouver au banc de la phase 2.
+- **Forme du portage, arrêtée à l'écriture du plan de la phase 2 (18/12/2026, choix de Claude dans le cadre laissé au constructeur)** ; faits et sources dans le plan `2026-12-18-sonnette-g4-phase-2-interphone-aac-eld.md` :
+  - le serveur RTSP de go2rtc n'acceptait pas l'AAC-ELD en retour (`?backchannel=1`, liste fixe sans ELD, la même en 1.10.0) : le fork l'y ajoute à 16 kHz mono, et l'extension verra `a=rtpmap:0 MPEG4-GENERIC/16000/1` ;
+  - le fork n'offre l'AAC-ELD qu'aux caméras sans Opus qui ont un haut-parleur (`113`) ; les Circle View, qui ont l'Opus, gardent leur offre et leur code ;
+  - le fork redécoupe les paquets reçus en une trame par paquet (en-tête AU de 16 bits, marqueur à 1, horodatage +480 par trame, continu d'une prise de parole à l'autre). L'extension demande aussi une trame par paquet à ffmpeg (`-muxdelay 0`), qui sinon en regroupe jusqu'à 0,7 s ;
+  - le temps RTP de l'AAC-ELD suit HAP : 30 ms à 16 kHz au lieu de 20 ; il touche aussi la réception du son de la G4, revérifiée au banc ;
+  - le chemin du ffmpeg statique est un réglage par caméra, comme l'encodeur ;
+  - le plugin HomeKit 1.2.71 donne la parole à l'extension par `-rtsp_transport tcp -acodec libopus -i rtsp://127.0.0.1:<port>` : le ffmpeg statique doit lire le RTSP et décoder l'Opus ;
+  - un instrument de banc compte les paquets du retour et lit les rapports de réception de la caméra, avec les Circle View pour témoin.
 
 ### Extension Scrypted « go2rtc Motion »
 
